@@ -1,0 +1,137 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: pcl-e2e-scan-odometry-experiment-v1
+title: ScanOdometry 实验配置
+type: object
+additionalProperties: false
+required:
+  - config_type
+  - schema_version
+  - experiment_id
+  - dataset_config
+  - profile
+  - mode
+  - algorithm
+  - correctness
+  - timing
+  - evidence
+  - output
+properties:
+  config_type: {const: experiment}
+  schema_version: {const: 1}
+  experiment_id: {$ref: '#/$defs/id'}
+  dataset_config: {$ref: '#/$defs/relative_path'}
+  profile: {const: standard}
+  mode: {enum: [provided, pcl_icp]}
+  algorithm:
+    type: object
+  correctness:
+    type: object
+    additionalProperties: false
+    required:
+      - rotation_max_rad
+      - translation_max_m
+      - residual_max_m2
+      - require_converged
+      - allow_truth_null
+    properties:
+      rotation_max_rad: {type: number, minimum: 0}
+      translation_max_m: {type: number, minimum: 0}
+      residual_max_m2: {type: number, minimum: 0}
+      require_converged: {type: boolean}
+      allow_truth_null: {const: true}
+  timing:
+    type: object
+    additionalProperties: false
+    required: [full_e2e, exclusive_stages, attribution_view, warmup_iterations, repetitions]
+    properties:
+      full_e2e: {const: true}
+      exclusive_stages: {const: true}
+      attribution_view: {const: pcl_call_and_app_bookkeeping}
+      warmup_iterations: {type: integer, minimum: 0}
+      repetitions: {type: integer, minimum: 1}
+  evidence:
+    type: object
+    additionalProperties: false
+    required: [required_paths, qemu_role, qemu_cases]
+    properties:
+      required_paths:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items: {type: string, minLength: 1}
+      qemu_role: {const: correctness_only}
+      qemu_cases:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items: {$ref: '#/$defs/id'}
+  output:
+    type: object
+    additionalProperties: false
+    required: [format]
+    properties:
+      format: {const: jsonl}
+allOf:
+  - oneOf:
+      - properties:
+          mode: {const: provided}
+          algorithm: {$ref: '#/$defs/provided_algorithm'}
+      - properties:
+          mode: {const: pcl_icp}
+          algorithm: {$ref: '#/$defs/pcl_icp_algorithm'}
+$defs:
+  id: {type: string, pattern: '^[a-z0-9][a-z0-9._-]*$'}
+  relative_path:
+    type: string
+    pattern: '^(?!/)(?!~)(?!.*\\)(?!.*(?:^|/)\.\.(?:/|$))[A-Za-z0-9._/-]+$'
+  pose:
+    type: array
+    minItems: 16
+    maxItems: 16
+    items: {type: number}
+  common_algorithm_properties:
+    estimator: {const: rigid_svd}
+    degeneracy_absolute_eigenvalue_m2: {type: number, minimum: 0}
+    degeneracy_relative_eigenvalue: {type: number, exclusiveMinimum: 0, maximum: 1}
+  provided_algorithm:
+    type: object
+    additionalProperties: false
+    required:
+      - estimator
+      - degeneracy_absolute_eigenvalue_m2
+      - degeneracy_relative_eigenvalue
+      - distance_validation
+      - distance_tolerance_m2
+      - min_correspondences
+    properties:
+      estimator: {const: rigid_svd}
+      degeneracy_absolute_eigenvalue_m2: {type: number, minimum: 0}
+      degeneracy_relative_eigenvalue: {type: number, exclusiveMinimum: 0, maximum: 1}
+      distance_validation: {const: recompute_and_compare}
+      distance_tolerance_m2: {type: number, minimum: 0}
+      min_correspondences: {const: 16}
+  pcl_icp_algorithm:
+    type: object
+    additionalProperties: false
+    required:
+      - estimator
+      - degeneracy_absolute_eigenvalue_m2
+      - degeneracy_relative_eigenvalue
+      - initial_pose
+      - max_correspondence_distance_m
+      - max_iterations
+      - transformation_epsilon_m2
+      - rotation_epsilon_cos
+      - relative_fitness_epsilon
+      - required_consecutive_stable_iterations
+    properties:
+      estimator: {const: rigid_svd}
+      degeneracy_absolute_eigenvalue_m2: {type: number, minimum: 0}
+      degeneracy_relative_eigenvalue: {type: number, exclusiveMinimum: 0, maximum: 1}
+      initial_pose: {$ref: '#/$defs/pose'}
+      max_correspondence_distance_m: {type: number, exclusiveMinimum: 0}
+      max_iterations: {type: integer, minimum: 1}
+      transformation_epsilon_m2: {type: number, minimum: 0}
+      rotation_epsilon_cos: {type: number, minimum: -1, maximum: 1}
+      relative_fitness_epsilon: {type: number, minimum: 0, exclusiveMaximum: 1}
+      required_consecutive_stable_iterations: {const: 1}

@@ -1,0 +1,63 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: pcl-e2e-scan-odometry-dataset-v1
+title: ScanOdometry 数据集配置
+type: object
+additionalProperties: false
+required:
+  - config_type
+  - schema_version
+  - dataset_id
+  - adapter
+  - root_env_var
+  - frame_manifest
+  - truth_available
+  - generator
+  - point_type
+  - scalar
+  - layout
+  - dense
+  - input_manifest_sha256
+properties:
+  config_type: {const: dataset}
+  schema_version: {const: 1}
+  dataset_id: {$ref: '#/$defs/id'}
+  adapter: {const: scan_odometry_synthetic}
+  root_env_var: {type: string, pattern: '^[A-Z][A-Z0-9_]*$'}
+  frame_manifest: {$ref: '#/$defs/relative_path'}
+  truth_available: {type: boolean}
+  generator:
+    type: object
+    additionalProperties: false
+    required: [type, seed, frame_count, points_per_frame, pose_sequence, case_labels]
+    properties:
+      type: {const: synthetic_deterministic}
+      seed: {type: integer, minimum: 0}
+      frame_count: {type: integer, minimum: 2}
+      points_per_frame: {type: integer, minimum: 16}
+      pose_sequence:
+        type: array
+        minItems: 2
+        items: {$ref: '#/$defs/pose'}
+      case_labels:
+        type: array
+        minItems: 6
+        maxItems: 6
+        uniqueItems: true
+        items:
+          enum: [correct, outlier, dropout, planar-non-collinear, collinear, coincident]
+  point_type: {const: pcl::PointXYZ}
+  scalar: {const: float}
+  layout: {const: dense_xyz_aos}
+  dense: {const: true}
+  input_manifest_sha256: {$ref: '#/$defs/sha256'}
+$defs:
+  id: {type: string, pattern: '^[a-z0-9][a-z0-9._-]*$'}
+  relative_path:
+    type: string
+    pattern: '^(?!/)(?!~)(?!.*\\)(?!.*(?:^|/)\.\.(?:/|$))[A-Za-z0-9._/-]+$'
+  sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+  pose:
+    type: array
+    minItems: 16
+    maxItems: 16
+    items: {type: number}

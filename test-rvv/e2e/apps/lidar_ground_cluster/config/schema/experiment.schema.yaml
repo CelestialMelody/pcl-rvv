@@ -1,0 +1,124 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: pcl-e2e-lidar-ground-cluster-experiment-v1
+title: PCL LiDAR 端到端实验配置
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - config_type
+  - experiment_id
+  - dataset_config
+  - profile
+  - truth
+  - algorithm
+  - correctness
+properties:
+  schema_version:
+    const: 1
+  config_type:
+    const: experiment
+  experiment_id:
+    type: string
+    pattern: '^[a-z0-9][a-z0-9._-]*$'
+  dataset_config:
+    $ref: '#/$defs/relative_path'
+  profile:
+    enum: [smoke, standard, stress]
+  truth:
+    $ref: '#/$defs/truth'
+  algorithm:
+    type: object
+    additionalProperties: false
+    required: [roi, voxel_grid, sac, clustering]
+    properties:
+      roi:
+        type: object
+        additionalProperties: false
+        required: [min_x, max_x, min_y, max_y, min_z, max_z]
+        properties:
+          min_x: {type: number}
+          max_x: {type: number}
+          min_y: {type: number}
+          max_y: {type: number}
+          min_z: {type: number}
+          max_z: {type: number}
+      voxel_grid:
+        type: object
+        additionalProperties: false
+        required: [leaf_size]
+        properties:
+          leaf_size:
+            type: number
+            exclusiveMinimum: 0
+      sac:
+        type: object
+        additionalProperties: false
+        required: [model, method, distance_threshold, max_iterations, seed_policy]
+        properties:
+          model: {const: plane}
+          method: {const: ransac}
+          distance_threshold:
+            type: number
+            exclusiveMinimum: 0
+          max_iterations:
+            type: integer
+            minimum: 1
+          seed_policy:
+            const: pcl_fixed_12345
+      clustering:
+        type: object
+        additionalProperties: false
+        required: [tolerance, min_size, max_size]
+        properties:
+          tolerance:
+            type: number
+            exclusiveMinimum: 0
+          min_size:
+            type: integer
+            minimum: 1
+          max_size:
+            type: integer
+            minimum: 1
+  timing:
+    type: object
+    additionalProperties: false
+    required: [full_e2e, compute_only]
+    properties:
+      full_e2e: {type: boolean}
+      compute_only: {type: boolean}
+  correctness:
+    type: object
+    additionalProperties: false
+    required:
+      - ground_jaccard_min
+      - plane_angle_max_rad
+      - plane_offset_max_m
+      - cluster_count_delta_max
+      - cluster_iou_min
+      - centroid_error_max_m
+    properties:
+      ground_jaccard_min: {type: number, minimum: 0, maximum: 1}
+      plane_angle_max_rad: {type: number, minimum: 0}
+      plane_offset_max_m: {type: number, minimum: 0}
+      cluster_count_delta_max: {type: integer, minimum: 0}
+      cluster_iou_min: {type: number, minimum: 0, maximum: 1}
+      centroid_error_max_m: {type: number, minimum: 0}
+  quality_report:
+    type: boolean
+  output_mode:
+    enum: [correctness, performance]
+$defs:
+  relative_path:
+    type: string
+    pattern: '^(?!/)(?!~)(?!.*\\)(?!.*(?:^|/)\.\.(?:/|$))[A-Za-z0-9._/-]+$'
+  availability:
+    enum: [required, optional, partial, absent]
+  truth:
+    type: object
+    additionalProperties: false
+    required: [semantic, instance]
+    properties:
+      semantic:
+        $ref: '#/$defs/availability'
+      instance:
+        $ref: '#/$defs/availability'

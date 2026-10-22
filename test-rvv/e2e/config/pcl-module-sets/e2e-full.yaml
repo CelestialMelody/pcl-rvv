@@ -1,0 +1,18 @@
+schema_version: 1
+config_type: pcl_module_set
+module_set_id: e2e-full
+# 这组模块覆盖当前共享 E2E 需求，并预备 registration 模块；未来应用仍通过修改或新增
+# module set 扩展，不在 Python 中登记固定的“第二应用”分支。
+modules:
+  - 2d
+  - common
+  - features
+  - filters
+  - geometry
+  - kdtree
+  - ml
+  - octree
+  - registration
+  - sample_consensus
+  - search
+  - segmentation

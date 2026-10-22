@@ -1,0 +1,12 @@
+schema_version: 1
+config_type: build
+build_id: baseline
+pcl_module_set: e2e-full
+profile_role: main_baseline
+pcl_explicit_rvv: false
+eigen_rvv: true
+compiler_auto_vectorization: true
+isa: rv64gcv_zvl256b
+abi: lp64d
+pcl_install_prefix_env_var: PCL_E2E_BASELINE_INSTALL
+expected_binary_env_var: PCL_E2E_BASELINE_BINARY

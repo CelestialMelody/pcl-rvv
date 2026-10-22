@@ -1,0 +1,14 @@
+# Caveats printed at the bottom of the board benchmark report.
+#
+# One note per line. An indented continuation line extends the note above it.
+# Prefix a line with "board:" or "qemu:" to apply it to that role only; untagged
+# lines apply to both. {name} placeholders are filled by the renderer.
+#
+# These sentences state what the measurement covers. Keep them factual: the
+# numbers come from the run, the scope comes from here.
+
+board: One collection; {pairs} measurements per side per frame. A speedup above 1 means RVV was faster.
+Both sides use the same ISA, Eigen RVV and compiler auto-vectorization; only the RVV side defines __RVV10__.
+This compares the build switch only; the timing cannot be attributed to a specific PCL helper.
+Descriptive result on synthetic input; MIXED means the paired directions disagree, so no stable-gain claim is made.
+Rerun budget: 0 (single collection); decision bucket: descriptive_only.

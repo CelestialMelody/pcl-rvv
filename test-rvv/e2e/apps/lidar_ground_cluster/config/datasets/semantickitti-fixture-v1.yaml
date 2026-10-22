@@ -1,0 +1,14 @@
+schema_version: 1
+config_type: dataset
+dataset_id: semantickitti-fixture-v1
+adapter: semantickitti
+data_availability: fixture_only
+version: 'fixture-v1'
+root_env_var: SEMANTICKITTI_FIXTURE_ROOT
+frame_manifest: frame_manifest.json
+input_manifest_sha256: 46532580983e2c119aa04f872904e83f1412bec1ca1df47d62e6118bfdafdc7d
+hash_policy: sha256
+truth: {semantic: required, instance: partial}
+label_mapping: {ground: [40], obstacle: [1], ignore: [0]}
+label_encoding: {semantic_mask: 65535, instance_shift: 16, instance_nonzero_only: true}
+license: {name: test-fixture-only, notice_url: https://example.invalid/fixture}

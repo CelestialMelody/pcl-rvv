@@ -1,0 +1,156 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: pcl-e2e-lidar-ground-cluster-dataset-v1
+title: PCL LiDAR 端到端数据集配置
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - config_type
+  - dataset_id
+  - adapter
+  - version
+  - root_env_var
+  - frame_manifest
+  - input_manifest_sha256
+  - hash_policy
+  - truth
+properties:
+  schema_version:
+    const: 1
+  config_type:
+    const: dataset
+  dataset_id:
+    type: string
+    pattern: '^[a-z0-9][a-z0-9._-]*$'
+  adapter:
+    enum: [synthetic_pcd, semantickitti]
+  version:
+    type: string
+    minLength: 1
+  root_env_var:
+    $ref: '#/$defs/env_var'
+  frame_manifest:
+    $ref: '#/$defs/relative_path'
+  input_manifest_sha256:
+    $ref: '#/$defs/sha256'
+  hash_policy:
+    const: sha256
+  truth:
+    $ref: '#/$defs/truth'
+  generator:
+    type: object
+    additionalProperties: false
+    required: [version, seed, profile, scene_families]
+    properties:
+      version:
+        type: string
+        minLength: 1
+      seed:
+        type: integer
+        minimum: 0
+      profile:
+        enum: [smoke, standard, stress]
+      scene_families:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items:
+          type: string
+          minLength: 1
+  label_mapping:
+    type: object
+    additionalProperties: false
+    required: [ground, obstacle, ignore]
+    properties:
+      ground:
+        $ref: '#/$defs/label_ids'
+      obstacle:
+        $ref: '#/$defs/label_ids'
+      ignore:
+        $ref: '#/$defs/label_ids'
+  label_encoding:
+    type: object
+    additionalProperties: false
+    required: [semantic_mask, instance_shift, instance_nonzero_only]
+    properties:
+      semantic_mask:
+        const: 65535
+      instance_shift:
+        const: 16
+      instance_nonzero_only:
+        type: boolean
+  license:
+    type: object
+    additionalProperties: false
+    required: [name, notice_url]
+    properties:
+      name:
+        type: string
+        minLength: 1
+      notice_url:
+        type: string
+        pattern: '^https://'
+  data_availability:
+    enum: [available, fixture_only, unavailable]
+  frames:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [frame_id, sequence, point_file, label_file, point_sha256, label_sha256]
+      properties:
+        frame_id: {type: string, minLength: 1}
+        sequence: {type: string, pattern: '^[0-9]{2}$'}
+        point_file: {$ref: '#/$defs/relative_path'}
+        label_file: {$ref: '#/$defs/relative_path'}
+        point_sha256: {$ref: '#/$defs/sha256'}
+        label_sha256: {$ref: '#/$defs/sha256'}
+allOf:
+  - oneOf:
+      - properties:
+          adapter: {const: synthetic_pcd}
+          truth:
+            oneOf:
+              - {const: {semantic: required, instance: required}}
+              - {const: {semantic: absent, instance: absent}}
+        required: [generator]
+        not:
+          anyOf:
+            - {required: [label_mapping]}
+            - {required: [label_encoding]}
+            - {required: [license]}
+      - properties:
+          adapter: {const: semantickitti}
+          truth: {const: {semantic: required, instance: partial}}
+        required: [label_mapping, label_encoding, license, data_availability]
+        not:
+          required: [generator]
+$defs:
+  env_var:
+    type: string
+    pattern: '^[A-Z][A-Z0-9_]*$'
+  relative_path:
+    type: string
+    pattern: '^(?!/)(?!~)(?!.*\\)(?!.*(?:^|/)\.\.(?:/|$))[A-Za-z0-9._/-]+$'
+  sha256:
+    type: string
+    pattern: '^[0-9a-f]{64}$'
+  availability:
+    enum: [required, optional, partial, absent]
+  truth:
+    type: object
+    additionalProperties: false
+    required: [semantic, instance]
+    properties:
+      semantic:
+        $ref: '#/$defs/availability'
+      instance:
+        $ref: '#/$defs/availability'
+  label_ids:
+    type: array
+    uniqueItems: true
+    items:
+      type: integer
+      minimum: 0
+      maximum: 65535

@@ -1,0 +1,37 @@
+schema_version: 4
+# 应用描述符（app descriptor）：共享构建器、runner、manifest 与板卡 harness 从这里解析
+# 应用专属路径，不再固定 `src/`、`include/` 或具体应用名。
+app_id: lidar_ground_cluster
+binary_name: lidar_ground_cluster
+# 应用源码目录，相对 E2E 根。
+source_dir: apps/lidar_ground_cluster/src
+# 参与编译与构建身份的源文件，相对 source_dir。
+sources:
+  - main.cpp
+  - pcd_adapter.cpp
+  - semantickitti_adapter.cpp
+  - pipeline.cpp
+  - metrics.cpp
+  - serialization.cpp
+# 应用头文件根，相对 E2E 根；构建身份会冻结其中全部 *.h/*.hpp。
+include_dirs:
+  - apps/lidar_ground_cluster/include
+# 应用 C++ 测试源，相对 E2E 根。
+app_test_source: apps/lidar_ground_cluster/tests/test_pipeline.cpp
+# 应用配置根，相对 E2E 根；experiment 通过相对路径引用 dataset。
+dataset_config_dir: apps/lidar_ground_cluster/config/datasets
+experiment_config_dir: apps/lidar_ground_cluster/config/experiments
+# 应用夹具根，相对 E2E 根。
+fixture_dir: apps/lidar_ground_cluster/data/fixtures
+required_pcl_modules:
+  - 2d
+  - common
+  - features
+  - filters
+  - geometry
+  - kdtree
+  - ml
+  - octree
+  - sample_consensus
+  - search
+  - segmentation

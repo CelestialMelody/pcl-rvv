@@ -1,0 +1,29 @@
+schema_version: 4
+# 应用描述符：共享构建器、runner、manifest 与板卡 harness 从这里解析应用专属路径。
+#
+# 当前 descriptor 注册 ScanOdometry 的 provided 与 pcl_icp 模式；本应用的 schema、配置和 fixture
+# 路径由下列字段声明，运行行为以当前实现和 evaluation 为准。
+app_id: scan_odometry
+binary_name: scan_odometry
+source_dir: apps/scan_odometry/src
+sources:
+  - correspondence.cpp
+  - main.cpp
+  - pipeline.cpp
+  - serialization.cpp
+include_dirs:
+  - apps/scan_odometry/include
+app_test_source: apps/scan_odometry/tests/test_pipeline.cpp
+dataset_config_dir: apps/scan_odometry/config/datasets
+experiment_config_dir: apps/scan_odometry/config/experiments
+fixture_dir: apps/scan_odometry/data/fixtures
+required_pcl_modules:
+  - 2d
+  - common
+  - features
+  - filters
+  - kdtree
+  - octree
+  - registration
+  - sample_consensus
+  - search

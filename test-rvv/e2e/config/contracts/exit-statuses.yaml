@@ -1,0 +1,23 @@
+schema_version: 1
+contract_type: exit_statuses
+statuses:
+  success:
+    exit_code: 0
+    meaning: command completed successfully
+    cause_exit_code: forbidden
+  contract_error:
+    exit_code: 2
+    meaning: repository input or artifact violated a current contract
+    cause_exit_code: forbidden
+  preflight_error:
+    exit_code: 4
+    meaning: local configuration or a required preflight condition is unavailable
+    cause_exit_code: forbidden
+  external_command_failure:
+    exit_code: 5
+    meaning: SSH, rsync, compiler, application, or another external command failed
+    cause_exit_code: required
+  internal_error:
+    exit_code: 70
+    meaning: project code reached an unclassified internal failure
+    cause_exit_code: forbidden

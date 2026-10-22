@@ -1,0 +1,34 @@
+config_type: experiment
+schema_version: 1
+experiment_id: scan-odometry-provided-standard
+dataset_config: datasets/synthetic-standard.yaml
+profile: standard
+mode: provided
+algorithm:
+  estimator: rigid_svd
+  degeneracy_absolute_eigenvalue_m2: 1.0e-12
+  degeneracy_relative_eigenvalue: 1.0e-6
+  distance_validation: recompute_and_compare
+  # 覆盖 PointXYZ float 与 ASCII PCD 十进制往返误差，不掩盖单位或索引错误。
+  distance_tolerance_m2: 1.0e-5
+  min_correspondences: 16
+correctness:
+  rotation_max_rad: 1.0e-4
+  translation_max_m: 1.0e-4
+  residual_max_m2: 1.0e-6
+  require_converged: false
+  allow_truth_null: true
+timing:
+  full_e2e: true
+  exclusive_stages: true
+  attribution_view: pcl_call_and_app_bookkeeping
+  warmup_iterations: 2
+  repetitions: 20
+evidence:
+  required_paths:
+    - transformation_estimation_svd_correspondence
+    - transform_point_cloud
+  qemu_role: correctness_only
+  qemu_cases: [correct, dropout, planar-non-collinear]
+output:
+  format: jsonl

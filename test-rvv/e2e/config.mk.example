@@ -1,0 +1,37 @@
+# LiDAR E2E 本机配置模板。
+#
+# 复制为 test-rvv/e2e/config.mk 后填写实际值。该文件被 Git 忽略，不应提交。
+# 本机具体值使用 :=；E2E 配置覆盖 test-rvv/config.mk，make 命令行变量优先级最高。
+
+# PCL 源码根：该目录应直接包含 common/、filters/、sample_consensus/ 等模块。
+# 正常的仓库内布局会自动推导此值；显式填写更便于检查配置来源。
+PCL_SRC_DIR := <absolute-path-to-pcl-source>
+
+# 主机上的 RISC-V 依赖根，不是板卡目录。E2E profile 构建要求其下包含：
+# boost/、eigen-rvv/、gtest/、flann/、lz4/、hdf5/、zlib/、libpng/ 和 pcl-rvv/。
+# 该根目录可以位于任意位置，不要求与 PCL 源码相邻。
+RV_INSTALL_DIR := <absolute-path-to-riscv-dependency-root>
+PCL_INSTALL_ROOT := $(RV_INSTALL_DIR)/pcl-rvv
+
+# 交叉工具链“前缀”，构建脚本会在末尾追加 gcc、g++、objdump 等名称。
+# 如果工具链已在 PATH 中，可填 riscv64-unknown-linux-gnu-；否则填写绝对前缀。
+# 必须保留末尾连字符；不要只填 bin 目录，也不要填完整的 gcc 可执行文件名。
+CROSS_COMPILE := <toolchain-bin-dir>/riscv64-unknown-linux-gnu-
+
+# QEMU 可填 PATH 中的命令名或可执行文件绝对路径。
+QEMU_RISCV64 := qemu-riscv64
+
+# 控制台默认自动判断：交互终端显示短摘要和动态进度，重定向/测试保持 JSON 且不动画。
+# 需要固定行为时取消注释并选择 human/json 或 auto/always/off。
+# PCL_E2E_OUTPUT_FORMAT := auto
+# PCL_E2E_PROGRESS := auto
+
+# 以下三项只用于目标板卡。REMOTE_PATH 是部署基路径；board_run_fresh
+# 会在其下创建 app_id/collection_id 准确目录。board_run 不使用这个基路径，必须另行显式
+# 传入 BOARD_EXISTING_DEPLOYMENT_PATH=<已有部署准确目录>。
+PCL_RVV_BOARD_USER := <ssh-user>
+PCL_RVV_BOARD_HOST := <board-host>
+PCL_RVV_BOARD_REMOTE_PATH := <absolute-remote-deployment-path>
+
+# 当前只支持 RISC-V 架构，通常无需修改。
+ARCH := riscv

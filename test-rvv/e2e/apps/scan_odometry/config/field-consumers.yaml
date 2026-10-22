@@ -1,0 +1,153 @@
+schema_version: 1
+fields:
+  # 每条记录对应一个配置叶字段。Phase 5 adapter 只转换这些 app-local 事实，不重新解释算法字段。
+  - &dataset_field {path: dataset.config_type, meaning_zh: 配置类别, unit_or_range: dataset, default_or_required: required, producer: dataset YAML, consumer: [runtime, runtime_adapter], algorithm_impact: 选择数据集合同, identity_domains: [config, run], stale_scope: resolved config and runs}
+  - <<: *dataset_field
+    path: dataset.schema_version
+    meaning_zh: 数据集 schema 版本
+  - <<: *dataset_field
+    path: dataset.dataset_id
+    meaning_zh: 数据集稳定身份
+  - <<: *dataset_field
+    path: dataset.adapter
+    meaning_zh: 应用本地数据适配器
+  - <<: *dataset_field
+    path: dataset.root_env_var
+    meaning_zh: 数据根环境变量名称
+  - <<: *dataset_field
+    path: dataset.frame_manifest
+    meaning_zh: 帧对清单相对路径
+  - <<: *dataset_field
+    path: dataset.truth_available
+    meaning_zh: 真值位姿是否可用
+  - <<: *dataset_field
+    path: dataset.generator.type
+    meaning_zh: 确定性生成器类型
+  - <<: *dataset_field
+    path: dataset.generator.seed
+    meaning_zh: 确定性随机种子
+  - <<: *dataset_field
+    path: dataset.generator.frame_count
+    meaning_zh: 两种 mode 的帧对总数
+  - <<: *dataset_field
+    path: dataset.generator.points_per_frame
+    meaning_zh: 每份点云的点数
+  - <<: *dataset_field
+    path: dataset.generator.pose_sequence
+    meaning_zh: 每个帧对的 source 到 target 真值位姿
+  - <<: *dataset_field
+    path: dataset.generator.case_labels
+    meaning_zh: 必备正常与对抗样本标签
+  - <<: *dataset_field
+    path: dataset.point_type
+    meaning_zh: PCL 点类型
+  - <<: *dataset_field
+    path: dataset.scalar
+    meaning_zh: 估计标量类型
+  - <<: *dataset_field
+    path: dataset.layout
+    meaning_zh: 点字段内存布局
+  - <<: *dataset_field
+    path: dataset.dense
+    meaning_zh: 点云有限且稠密
+  - <<: *dataset_field
+    path: dataset.input_manifest_sha256
+    meaning_zh: 完整帧对输入身份
+
+  - &experiment_field {path: experiment.config_type, meaning_zh: 配置类别, unit_or_range: experiment, default_or_required: required, producer: experiment YAML, consumer: [runtime, runtime_adapter, pipeline], algorithm_impact: 选择算法和正确性合同, identity_domains: [config, run, evidence], stale_scope: runs summaries and collections}
+  - <<: *experiment_field
+    path: experiment.schema_version
+    meaning_zh: 实验 schema 版本
+  - <<: *experiment_field
+    path: experiment.experiment_id
+    meaning_zh: 实验稳定身份
+  - <<: *experiment_field
+    path: experiment.dataset_config
+    meaning_zh: 应用配置根内的数据集引用
+  - <<: *experiment_field
+    path: experiment.profile
+    meaning_zh: 实验规模档位
+  - <<: *experiment_field
+    path: experiment.mode
+    meaning_zh: provided 或 pcl_icp 正式模式
+  - <<: *experiment_field
+    path: experiment.algorithm.estimator
+    meaning_zh: 刚体 SVD 估计器
+  - <<: *experiment_field
+    path: experiment.algorithm.degeneracy_absolute_eigenvalue_m2
+    meaning_zh: 重合点云绝对特征值阈值
+  - <<: *experiment_field
+    path: experiment.algorithm.degeneracy_relative_eigenvalue
+    meaning_zh: covariance 有效秩相对阈值
+  - <<: *experiment_field
+    path: experiment.algorithm.distance_validation
+    meaning_zh: provided 距离重算策略
+  - <<: *experiment_field
+    path: experiment.algorithm.distance_tolerance_m2
+    meaning_zh: provided 平方距离容差
+  - <<: *experiment_field
+    path: experiment.algorithm.min_correspondences
+    meaning_zh: provided 最少有效关系数
+  - <<: *experiment_field
+    path: experiment.algorithm.initial_pose
+    meaning_zh: pcl_icp 显式初始位姿
+  - <<: *experiment_field
+    path: experiment.algorithm.max_correspondence_distance_m
+    meaning_zh: PCL 最近邻欧氏距离上限
+  - <<: *experiment_field
+    path: experiment.algorithm.max_iterations
+    meaning_zh: pcl_icp 最大迭代轮数
+  - <<: *experiment_field
+    path: experiment.algorithm.transformation_epsilon_m2
+    meaning_zh: 增量平移平方稳定阈值
+  - <<: *experiment_field
+    path: experiment.algorithm.rotation_epsilon_cos
+    meaning_zh: 增量旋转余弦稳定阈值
+  - <<: *experiment_field
+    path: experiment.algorithm.relative_fitness_epsilon
+    meaning_zh: 相邻 MSE 无量纲相对变化阈值
+  - <<: *experiment_field
+    path: experiment.algorithm.required_consecutive_stable_iterations
+    meaning_zh: 连续稳定轮数
+  - <<: *experiment_field
+    path: experiment.correctness.rotation_max_rad
+    meaning_zh: 旋转误差上限
+  - <<: *experiment_field
+    path: experiment.correctness.translation_max_m
+    meaning_zh: 平移误差上限
+  - <<: *experiment_field
+    path: experiment.correctness.residual_max_m2
+    meaning_zh: 均方残差上限
+  - <<: *experiment_field
+    path: experiment.correctness.require_converged
+    meaning_zh: 成功是否要求收敛
+  - <<: *experiment_field
+    path: experiment.correctness.allow_truth_null
+    meaning_zh: 无真值时允许误差为 null
+  - <<: *experiment_field
+    path: experiment.timing.full_e2e
+    meaning_zh: 记录 JSON 编码前完整应用耗时
+  - <<: *experiment_field
+    path: experiment.timing.exclusive_stages
+    meaning_zh: 阶段计时必须互斥
+  - <<: *experiment_field
+    path: experiment.timing.attribution_view
+    meaning_zh: PCL 调用与应用 bookkeeping 归因视图
+  - <<: *experiment_field
+    path: experiment.timing.warmup_iterations
+    meaning_zh: 性能采集预热次数
+  - <<: *experiment_field
+    path: experiment.timing.repetitions
+    meaning_zh: 性能采集重复次数
+  - <<: *experiment_field
+    path: experiment.evidence.required_paths
+    meaning_zh: 后续需要外部证实的 PCL 路径
+  - <<: *experiment_field
+    path: experiment.evidence.qemu_role
+    meaning_zh: QEMU 仅作正确性证据
+  - <<: *experiment_field
+    path: experiment.evidence.qemu_cases
+    meaning_zh: 正式 QEMU 正向 correctness 用例标签
+  - <<: *experiment_field
+    path: experiment.output.format
+    meaning_zh: 一行一个严格 JSON 对象

@@ -1,0 +1,84 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: pcl-e2e-board-v3
+title: PCL LiDAR 端到端板卡配置
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - config_type
+  - board_id
+  - label
+  - vlen
+  - warmup
+  - repetitions
+  - order_seed
+  - bootstrap
+  - environment_fields
+  - connection
+  - decision_buckets
+properties:
+  schema_version: {const: 3}
+  config_type: {const: board}
+  board_id: {const: milkv-jupiter}
+  label: {const: Milk-V Jupiter}
+  vlen: {const: 256}
+  warmup: {const: 3}
+  repetitions: {const: 20}
+  order_seed:
+    type: integer
+    minimum: 0
+  bootstrap:
+    type: object
+    additionalProperties: false
+    required: [confidence, samples, unit]
+    properties:
+      confidence: {const: 0.95}
+      samples: {const: 1000}
+      unit: {const: frame}
+  environment_fields:
+    minItems: 5
+    maxItems: 5
+    type: array
+    uniqueItems: true
+    contains: {const: taskset}
+    allOf:
+      - contains: {const: governor}
+      - contains: {const: frequency}
+      - contains: {const: temperature}
+      - contains: {const: vlen}
+    items:
+      enum: [taskset, governor, frequency, temperature, vlen]
+  connection:
+    type: object
+    additionalProperties: false
+    required: [user_env_var, host_env_var, remote_path_env_var]
+    properties:
+      user_env_var:
+        $ref: '#/$defs/env_var'
+      host_env_var:
+        $ref: '#/$defs/env_var'
+      remote_path_env_var:
+        $ref: '#/$defs/env_var'
+  decision_buckets:
+    type: object
+    additionalProperties: false
+    required:
+      - positive_median_min
+      - positive_ci_lower_min_exclusive
+      - weak_positive_median_min_exclusive
+      - neutral_min
+      - neutral_max
+      - negative_median_max_exclusive
+      - negative_ci_upper_max_exclusive
+    properties:
+      positive_median_min: {const: 1.05}
+      positive_ci_lower_min_exclusive: {const: 1.0}
+      weak_positive_median_min_exclusive: {const: 1.02}
+      neutral_min: {const: 0.98}
+      neutral_max: {const: 1.02}
+      negative_median_max_exclusive: {const: 0.98}
+      negative_ci_upper_max_exclusive: {const: 1.0}
+$defs:
+  env_var:
+    type: string
+    pattern: '^[A-Z][A-Z0-9_]*$'

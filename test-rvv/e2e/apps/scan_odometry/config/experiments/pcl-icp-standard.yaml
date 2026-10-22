@@ -1,0 +1,38 @@
+config_type: experiment
+schema_version: 1
+experiment_id: scan-odometry-pcl-icp-standard
+dataset_config: datasets/synthetic-standard.yaml
+profile: standard
+mode: pcl_icp
+algorithm:
+  estimator: rigid_svd
+  degeneracy_absolute_eigenvalue_m2: 1.0e-12
+  degeneracy_relative_eigenvalue: 1.0e-6
+  initial_pose: [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+  max_correspondence_distance_m: 3.0
+  max_iterations: 30
+  transformation_epsilon_m2: 1.0e-8
+  rotation_epsilon_cos: 0.999999
+  relative_fitness_epsilon: 1.0e-6
+  required_consecutive_stable_iterations: 1
+correctness:
+  rotation_max_rad: 1.0e-3
+  translation_max_m: 1.0e-3
+  residual_max_m2: 1.0e-4
+  require_converged: true
+  allow_truth_null: true
+timing:
+  full_e2e: true
+  exclusive_stages: true
+  attribution_view: pcl_call_and_app_bookkeeping
+  warmup_iterations: 2
+  repetitions: 20
+evidence:
+  required_paths:
+    - correspondence_estimation
+    - transformation_estimation_svd_correspondence
+    - transform_point_cloud
+  qemu_role: correctness_only
+  qemu_cases: [correct, dropout, planar-non-collinear]
+output:
+  format: jsonl

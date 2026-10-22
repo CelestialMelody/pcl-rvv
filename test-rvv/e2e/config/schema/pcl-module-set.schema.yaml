@@ -1,0 +1,18 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: pcl-e2e-module-set-v1
+title: PCL E2E module set
+type: object
+additionalProperties: false
+required: [schema_version, config_type, module_set_id, modules]
+properties:
+  schema_version: {const: 1}
+  config_type: {const: pcl_module_set}
+  module_set_id:
+    type: string
+    pattern: '^[a-z][a-z0-9._-]*$'
+  modules:
+    type: array
+    minItems: 1
+    items:
+      type: string
+      pattern: '^[a-z0-9][a-z0-9_]*$'

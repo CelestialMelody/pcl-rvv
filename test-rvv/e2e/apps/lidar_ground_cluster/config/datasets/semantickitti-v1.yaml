@@ -1,0 +1,26 @@
+schema_version: 1
+config_type: dataset
+dataset_id: semantickitti-v1
+adapter: semantickitti
+data_availability: unavailable
+version: '1.0'
+root_env_var: SEMANTICKITTI_ROOT
+frame_manifest: manifests/semantickitti-real-subset-required.json
+# Unavailable sentinel only. Replace with the independently derived manifest hash
+# together with data_availability: available before any public-data run.
+input_manifest_sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+hash_policy: sha256
+truth:
+  semantic: required
+  instance: partial
+label_mapping:
+  ground: [40]
+  obstacle: [1, 10, 11, 13, 15, 16, 18, 20, 30, 31, 32, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261]
+  ignore: [0, 3, 4, 5, 6, 7, 8, 9, 12, 14, 17, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 33, 34, 35, 36, 37, 38, 39]
+label_encoding:
+  semantic_mask: 65535
+  instance_shift: 16
+  instance_nonzero_only: true
+license:
+  name: SemanticKITTI CC BY-NC-SA 3.0
+  notice_url: https://www.semantic-kitti.org/dataset.html

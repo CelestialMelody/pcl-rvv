@@ -1,0 +1,56 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: pcl-e2e-build-v1
+title: PCL LiDAR 端到端构建档案
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - config_type
+  - build_id
+  - pcl_module_set
+  - profile_role
+  - pcl_explicit_rvv
+  - eigen_rvv
+  - compiler_auto_vectorization
+  - isa
+  - abi
+  - pcl_install_prefix_env_var
+  - expected_binary_env_var
+properties:
+  schema_version: {const: 1}
+  config_type: {const: build}
+  build_id:
+    type: string
+    pattern: '^[a-z0-9][a-z0-9._-]*$'
+  pcl_module_set:
+    type: string
+    pattern: '^[a-z][a-z0-9._-]*$'
+  profile_role:
+    enum:
+      - main_baseline
+      - main_candidate
+  pcl_explicit_rvv: {type: boolean}
+  eigen_rvv: {type: boolean}
+  compiler_auto_vectorization: {type: boolean}
+  isa: {const: rv64gcv_zvl256b}
+  abi: {const: lp64d}
+  pcl_install_prefix_env_var:
+    $ref: '#/$defs/env_var'
+  expected_binary_env_var:
+    $ref: '#/$defs/env_var'
+allOf:
+  - oneOf:
+      - properties:
+          profile_role: {const: main_baseline}
+          pcl_explicit_rvv: {const: false}
+          eigen_rvv: {const: true}
+          compiler_auto_vectorization: {const: true}
+      - properties:
+          profile_role: {const: main_candidate}
+          pcl_explicit_rvv: {const: true}
+          eigen_rvv: {const: true}
+          compiler_auto_vectorization: {const: true}
+$defs:
+  env_var:
+    type: string
+    pattern: '^[A-Z][A-Z0-9_]*$'

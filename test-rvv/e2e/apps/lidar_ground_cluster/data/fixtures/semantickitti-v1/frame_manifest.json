@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "dataset_id": "semantickitti-fixture-v1",
+  "frame_count": 1,
+  "input_manifest_sha256": "46532580983e2c119aa04f872904e83f1412bec1ca1df47d62e6118bfdafdc7d",
+  "frames": [
+    {
+      "frame_id": "00/000000",
+      "sequence": "00",
+      "point_file": "sequences/00/velodyne/000000.bin",
+      "label_file": "sequences/00/labels/000000.label",
+      "point_sha256": "fe730b677e24befda523cefabe7094dcdc6ded7f2d6bb03be30ee02f129c04ea",
+      "label_sha256": "38e3e6617f0528ff862c3bf6e4d4b212d9d4d966735494b544dccdf6277ad9cc",
+      "source_sha256": "486e892e81fefee1cdc27c3708906534e43231c4f71630ceac8b87861b22b664"
+    }
+  ]
+}

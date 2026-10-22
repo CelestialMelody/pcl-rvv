@@ -1,0 +1,27 @@
+schema_version: 1
+config_type: dataset
+dataset_id: synthetic-v1
+adapter: synthetic_pcd
+version: '1.0'
+root_env_var: PCL_E2E_DATA_ROOT
+frame_manifest: data/generated/synthetic-v1/frame_manifest.json
+input_manifest_sha256: 79e880f1507598438c58bc4049d9f405f3d1a92c1b1854d533dd3548c0a968f0
+hash_policy: sha256
+truth:
+  semantic: required
+  instance: required
+generator:
+  version: synthetic-generator-v1
+  seed: 20260904
+  profile: smoke
+  scene_families:
+    - horizontal_ground
+    - sloped_ground
+    - mild_undulation
+    - box
+    - cylinder
+    - vehicle
+    - sparse_target
+    - outlier
+    - duplicate
+    - nonfinite

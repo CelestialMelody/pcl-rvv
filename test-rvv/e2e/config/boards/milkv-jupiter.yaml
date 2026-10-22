@@ -1,0 +1,30 @@
+schema_version: 3
+config_type: board
+board_id: milkv-jupiter
+label: Milk-V Jupiter
+vlen: 256
+warmup: 3
+repetitions: 20
+order_seed: 20260904
+bootstrap:
+  confidence: 0.95
+  samples: 1000
+  unit: frame
+environment_fields:
+  - taskset
+  - governor
+  - frequency
+  - temperature
+  - vlen
+connection:
+  user_env_var: PCL_RVV_BOARD_USER
+  host_env_var: PCL_RVV_BOARD_HOST
+  remote_path_env_var: PCL_RVV_BOARD_REMOTE_PATH
+decision_buckets:
+  positive_median_min: 1.05
+  positive_ci_lower_min_exclusive: 1.0
+  weak_positive_median_min_exclusive: 1.02
+  neutral_min: 0.98
+  neutral_max: 1.02
+  negative_median_max_exclusive: 0.98
+  negative_ci_upper_max_exclusive: 1.0

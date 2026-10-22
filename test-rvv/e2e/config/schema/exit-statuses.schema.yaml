@@ -1,0 +1,58 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: pcl-e2e-exit-statuses-v1
+title: PCL E2E stable exit statuses
+type: object
+additionalProperties: false
+required: [schema_version, contract_type, statuses]
+properties:
+  schema_version: {const: 1}
+  contract_type: {const: exit_statuses}
+  statuses:
+    type: object
+    additionalProperties: false
+    required:
+      - success
+      - contract_error
+      - preflight_error
+      - external_command_failure
+      - internal_error
+    properties:
+      success:
+        allOf:
+          - {$ref: '#/$defs/status'}
+          - properties:
+              exit_code: {const: 0}
+              cause_exit_code: {const: forbidden}
+      contract_error:
+        allOf:
+          - {$ref: '#/$defs/status'}
+          - properties:
+              exit_code: {const: 2}
+              cause_exit_code: {const: forbidden}
+      preflight_error:
+        allOf:
+          - {$ref: '#/$defs/status'}
+          - properties:
+              exit_code: {const: 4}
+              cause_exit_code: {const: forbidden}
+      external_command_failure:
+        allOf:
+          - {$ref: '#/$defs/status'}
+          - properties:
+              exit_code: {const: 5}
+              cause_exit_code: {const: required}
+      internal_error:
+        allOf:
+          - {$ref: '#/$defs/status'}
+          - properties:
+              exit_code: {const: 70}
+              cause_exit_code: {const: forbidden}
+$defs:
+  status:
+    type: object
+    additionalProperties: false
+    required: [exit_code, meaning, cause_exit_code]
+    properties:
+      exit_code: {type: integer, minimum: 0, maximum: 255}
+      meaning: {type: string, minLength: 1}
+      cause_exit_code: {enum: [forbidden, required]}
