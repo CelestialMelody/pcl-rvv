@@ -127,7 +127,7 @@ reviewer 应至少检查：
 - 文档是否能让读者理解标量实现做了什么、RVV 方案如何实现、bench case 如何构造和证明什么；如果只列公式、helper 名、指令名或 speedup，视为可审查性缺口。
 - 对 buffer/staging、scalar tail（标量尾段）、fused multiply-add（融合乘加）、vector reduction（向量规约）、数学函数是否向量化等实现取舍，worker 是否给出理由、替代方案和需要补的证据。
 - 如果 worker 声明采用 sibling topic（同模块相邻主题）经验，是否输出 experience-migration audit（经验迁移审计）表，并覆盖 row source、source / weight policy、shared math pipeline、staging / reduction、formula / FMA、evidence model 和 production boundary。缺少 adopted / attempted / deferred / rejected 对照表，或只说“已参考相邻经验”但没有说明未采用的成功 / 负向方案，应视为 workflow/worker 执行缺口。
-- 如果单个测试支撑 helper header、根目录测试 / bench 源文件或等价支撑代码超过配置的约 800-1000 行，或混合 reference、row source、RVV math、reduction candidate、bench wrapper、component ablation 中三类以上职责，worker 是否按 `test_support` 配置拆分，或在 Handoff Packet 中写清 deferred reason。没有拆分也没有理由时，应作为可审查性和维护性缺口。reviewer 应检查 worker 是否先做了 test support shape scan；没有字面量 `test_support/` 目录不等于该审计不适用。
+- reviewer 应检查测试支撑 helper、根目录测试 / bench 源文件或等价支撑代码是否围绕主要职责组织，并依据独立变化、输入输出、错误处理、副作用、调用者可理解性和接口边界判断是否需要拆分。reference、fixture、adapter、assertion、bench 等职责词只用于解释行为边界；行数、函数数量和职责数量只能作为上下文，不能自动触发 finding、拆分或失败。若选择拆分或暂缓，worker 应在 Handoff Packet 中说明结构决策和 deferred reason。reviewer 应检查 worker 是否先做了 test support shape scan；没有字面量 `test_support/` 目录不等于该审计不适用。
 - 如果配置解析出的 `test_support.internal_directory` 是 `include/impl`，当前 topic 仍保留旧
   `test_support/` 内部头，而相邻成熟 topic 已采用 `src/` / `include/` / `include/impl` 结构，
   reviewer 应把这视为 structure parity 缺口。worker 可以拒绝复制 sibling 的算法或具体文件集，

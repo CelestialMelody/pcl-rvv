@@ -193,18 +193,16 @@ no-production closeout 至少要在 topic-local 文档中包含：
 
 详细规则见 `rvv-workflow/references/reviewability-and-language.zh.md`。
 
-测试支撑拆分采用 responsibility-first（职责优先）规则。worker 先按 `.agents/config/defaults.yaml`
-中的 `test_support.helper_split_primary_axis` 审计职责边界；当单个 helper header、源文件或等价支撑代码
-同时包含 reference、fixtures、row source、RVV math、reduction candidate、bench wrapper、
-component ablation、assertion 或 script-facing registry 等不少于
-`test_support.helper_split_responsibility_threshold` 类职责时，必须优先拆出职责边界，或在 Handoff
-Packet 中写清 `deferred reason`。`test_support.helper_split_soft_line_limit` /
-`helper_split_hard_line_limit` 配置的约 800-1000 行只是二次拆分触发条件：用于判断单一职责文件
-是否还需要继续按子职责、证据层或 case registry 细分，不能作为跳过职责拆分的理由。
-拆分本身不应扩大算法范围；若暂缓拆分，必须说明暂缓是否影响 reviewer 可读性、后续测试维护和当前证据复核。
+测试支撑结构采用 responsibility-first（职责优先）规则。worker 先按 `.agents/config/defaults.yaml`
+中的 `test_support.helper_split_primary_axis` 审计主要职责和接口边界。是否拆分由以下行为问题决定：职责是否可以
+独立变化，输入输出、错误处理或副作用是否不同，调用者能否通过稳定接口理解行为，以及是否能独立测试和维护。
+reference、fixture、row source、RVV math、reduction candidate、adapter、bench wrapper、component ablation、
+assertion 和 script-facing registry 是审查时的职责线索，不是数量门禁。行数、函数数量和职责数量只能记录为上下文，
+不能自动触发 finding、拆分、延期或失败。拆分本身不应扩大算法范围；若暂缓拆分，必须说明接口边界、维护影响和当前
+证据复核影响，并写入 Handoff Packet 的 deferred reason（暂缓理由）。
 这里的“测试支撑 helper”是职责概念，不是固定目录名。worker 应先扫描当前 topic 的真实文件形态：
 根目录长 `test_*.cpp` / `bench_*.cpp`、单个大聚合头、旧 `test_support/` 目录、已有 `include/` /
-`include/impl/`、script、bench case registry 或其它等价支撑代码都可能命中拆分条件。只有当前确实存在
+`include/impl/`、script、bench case registry 或其它等价支撑代码都应纳入结构审查。只有当前确实存在
 旧 `test_support/` 目录时，才把“移出 `test_support/`”作为具体动作；其它历史 topic 应按当前文件形态
 迁移到配置解析出的 source / aggregator / internal helper 布局。
 
@@ -222,7 +220,7 @@ Packet 中写清 `deferred reason`。`test_support.helper_split_soft_line_limit`
 才能写成 `turn_stop_deferred`，并列出证据。
 
 恢复旧 topic 或长 topic 时，还必须做 test harness layout audit（测试框架布局审计）。该审计
-不只看 helper header 行数，还要检查：
+不以 helper header 行数或函数数量作门禁，而要检查：
 
 - 测试和 bench 源码是否仍放在 topic 根目录，而不是 `artifact_layout.source_subdir`、`artifact_layout.test_source_template` 和 `artifact_layout.bench_source_template` 解析出的结构；
 - 是否缺少 `test_support.aggregator_directory` 解析出的聚合入口，以及 `test_support.internal_directory` 解析出的内部职责拆分；
@@ -622,8 +620,9 @@ followup_options_ready:
 - 表格必须包含 `test_support_shape_scan_ready`。证据必须列出当前 topic 的测试支撑形态：根目录
   test / bench 源码、聚合头、内部 helper、旧 `test_support/` 目录、script、bench case registry
   或等价文件；没有某种形态时写 `not_present`，不能把“不存在 `test_support/` 目录”当成未审计理由。
-- 如果当前 topic 的测试支撑 helper、源文件或等价支撑代码命中行数或职责阈值，表格必须包含
-  `test_support_split_decision_ready`；证据指向按 `test_support` 配置拆分后的结构，或 Handoff 中的 deferred reason。
+- 如果当前 topic 的测试支撑 helper、源文件或等价支撑代码存在需要由接口、输入输出、错误处理、副作用或调用者
+  可理解性解释的边界判断，表格必须包含 `test_support_split_decision_ready`；证据指向结构决策、调用边界和
+  Handoff 中的 deferred reason。仅凭行数、函数数量或职责数量不能触发该字段，也不能单独使其失败。
 - 恢复旧 topic、长 topic 或测试 / bench 仍在 topic 根目录的 topic 时，表格必须包含
   `test_harness_layout_audit_ready`；证据必须说明是否采用 `artifact_layout` 与 `test_support`
   解析出的 source、aggregator、internal header 和长 topic 缩写文件名策略，以及 sibling 结构经验是 adopted、deferred 还是 rejected。
