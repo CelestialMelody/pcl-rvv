@@ -44,6 +44,11 @@ worker 或 reviewer 输出路径不是必填项；只有用户要求保存到固
 ## RVV 工作规则
 
 - 优先使用匹配的 RVV skill：`rvv-workflow`、`rvv-project-config`、`rvv-screening`、`rvv-test`、`rvv-implementation`、`rvv-documentation`、`rvv-math-vectorization`。
+- 把某个主题从研究形态推进到可公开形态（审计可公开内容、规划上游 PR、规划公开仓库、单主题端到端
+  准备）时，使用 `rvv-publication-readiness`。它默认只读，push、PR、采纳生产改动和许可决定都保留
+  人工门禁。该 skill 不在本仓库的 `.agents/skills/` 中，实体位于 PCL 工作台仓库
+  `pcl-rvv-workbench/.agents/skills/rvv-publication-readiness/`，由本机 DSH profile 通过额外的
+  skill root 注册；其它 agent 直接读该目录下的 `SKILL.md` 即可。
 - `rvv-test` 是统一测试与证据 skill。旧 diagnostics / benchmarking 职责已经迁移到 `rvv-test`，
   不再保留独立 skill 入口。
 - `rvv-test/references/optimization-phase-loop.zh.md` 是多阶段优化循环的细则源。短 prompt 继续已有 topic 时，worker 必须恢复或创建 phase plan，按阶段完成实现、测试、证据解释、矩阵更新和 continue / stop decision；仍有 unblocked next action 时不得因微任务完成而早停。若历史 phase 或 Handoff 写着 `ready_for_review`，仍要重新执行 `ready_for_review_validity_check`，确认 roadmap、matrix、structure parity、doc suite、legacy 清理和 shape scan 没有未阻塞缺口。
