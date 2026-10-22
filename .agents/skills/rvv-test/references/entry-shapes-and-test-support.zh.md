@@ -36,9 +36,11 @@ row source -> field load/gather -> finite mask -> formula -> staging/reduction -
 
 如果已有某个 policy 采纳了更强的 math family，其他 policy 不能默认继承“同一 family 也一定适用”。必须按 policy 逐一补 candidate、bench、board 和 production direct 证据，或者写出为什么 dataflow / gather / spill / staging 成本让 family 不适用。
 
-## 长 Test Support 文件拆分
+## Test Support 结构边界
 
-当配置解析出的测试资产中的 helper header（辅助头文件）过长，或同时包含标量 reference、RVV math、row source policy、reduction candidate、component ablation 和 bench/test wrapper 时，应优先拆成稳定聚合头和内部头文件：
+当配置解析出的测试资产中的 helper header（辅助头文件）混合了可以独立变化、拥有不同输入输出或副作用、需要不同
+调用者，或无法通过稳定接口分别理解的标量 reference、RVV math、row source policy、reduction candidate、component
+ablation 和 bench/test wrapper 时，应考虑拆成稳定聚合头和内部头文件。文件长度本身只作为审查上下文：
 
 - 短 prompt 恢复 phase loop 时，即使用户没有显式要求“重构测试框架”，也要把 RVV test support architecture（RVV 测试支撑架构）作为完成度审计项。若当前 topic 的测试入口、helper、bench case、文档或 evidence boundary 已经难以区分 reference / diagnostic / production direct 职责，应把拆分或重构列为当前 phase 的候选未完成项。
 - 不要把某个 sibling topic（同类主题）的文件清单、缩写、目录结构或实现族机械复制过来；只继承通用职责划分和质量 bar。具体拆分应从当前 topic 的源码、测试、bench、证据和 dirty isolation 推导。
@@ -61,13 +63,16 @@ bench case registry、Makefile / board target、topic-local docs、`doc-rvv` lon
 `turn_stop_deferred`。如果当前 topic 已有旧 `test_support/`，默认动作是按 `test_support.internal_directory`
 解析出的内部目录迁移或拆分；只有外部依赖、用户兼容要求、dirty isolation 风险或同轮无法更新引用时才临时保留。
 
-- 默认偏好来自 `.agents/config/defaults.yaml` 的 `test_support` 配置：先按
-  `helper_split_primary_axis` 做 responsibility-first（职责优先）拆分审计。helper header、源文件或等价支撑代码
-  同时包含不少于 `helper_split_responsibility_threshold`（默认 3）类职责时，worker 必须优先拆到
-  配置指定的内部目录，或在 Handoff Packet 中写清 deferred reason（暂缓理由）。`helper_split_soft_line_limit`
-  （默认约 800 行）和 `helper_split_hard_line_limit`（默认约 1000 行）只作为二次拆分触发条件：
-  用于判断已经职责单一的文件是否还要继续按子职责、证据层、case registry 或数据族细分；不能用“未超过行数阈值”
-  关闭多职责 helper 的拆分审计。
+- 默认偏好来自 `.agents/config/defaults.yaml` 的 `test_support` 配置：按
+  `helper_split_primary_axis: responsibility` 做 responsibility-first（职责优先）审查。每个模块或文件应围绕
+  一个主要职责组织；是否需要拆分，取决于职责是否可以独立变化、输入输出或副作用是否不同、调用者能否通过稳定
+  接口理解行为，以及边界是否能独立测试和维护。行数、函数数量和职责数量只能作为审查上下文，不能自动触发
+  finding（问题）、拆分、延期或失败。
+- 测试支撑中的职责边界应按行为判断：reference（参考实现）负责定义可比较的语义，fixture（夹具）负责构造输入和
+  初始状态，adapter（适配器）负责把应用或生产入口接到测试合同，assertion（断言）负责检查可观察结果，bench
+  （性能测试）负责 workload、计时和输出合同。若两个职责共享输入输出、错误处理和副作用，并由同一调用者以一个
+  稳定接口理解，可以保留在同一模块；若它们独立变化、拥有不同错误或副作用边界、需要不同调用者，或混合后无法
+  单独验证，则应拆分到内部目录，并记录接口和迁移影响。
 - 外部 include 入口保持当前 topic 的稳定命名。每个 topic 必须先确定一个稳定的 topic token（主题短标识）。
   短 topic 默认直接使用完整 topic 名；只有完整 topic 名过长、会让 `src` / `include` 文件名明显难读时，
   才使用清晰、唯一、可追溯的 abbreviation（缩写）。使用缩写时，应在 README 或 handoff 中说明
@@ -105,9 +110,9 @@ bench case registry、Makefile / board target、topic-local docs、`doc-rvv` lon
   topic Makefile 或等价 harness 应引用解析后的源码路径，
   并把 `test_support.aggregator_directory` 解析出的目录加入 include path，使 test / bench 只 include
   聚合入口，不直接依赖内部实现目录。
-- `src/test_*.cpp` 和 `src/bench_*.cpp` 本身也要保持窄职责。短文件可以只按章节分段；当 test / bench
-  源码超过 helper soft limit、包含 3 类以上职责，或 review 时已经难以定位 case 意图，应按 evidence
-  layer（证据层）和入口职责拆成多个 `.cpp`，并更新 topic Makefile 的 `SRCS_TEST` / `SRCS_BENCH`。
+- `src/test_*.cpp` 和 `src/bench_*.cpp` 本身也要保持可理解的入口职责。是否拆成多个 `.cpp`，由 case 意图、输入输出、
+  错误处理、外部副作用和调用者可理解性决定；需要拆分时按 evidence layer（证据层）和入口职责拆分，并更新 topic
+  Makefile 的 `SRCS_TEST` / `SRCS_BENCH`。文件行数、函数数量或职责标签数量本身不能触发拆分或验收失败。
   拆分后 test 源码应主要呈现 TEST 清单；bench 源码应主要呈现 `main`、CLI 入口和输出合同。
 - 如果 bench case registry（用例注册表）已经成为主要长度来源，优先把具体 case 组装逻辑拆到
   `bench_cases` 角色的内部头或源文件，保持外层 bench 源码薄入口。case 名、case-filter、计时边界、
