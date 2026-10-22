@@ -5,3 +5,10 @@
 **/__pycache__/
 **/log/**
 **/*repeated-board-*/*.log
+**/.local/
+**/data/generated/
+**/config.mk
+**/config.bak.mk
+**/.pytest_cache/
+**/.coverage*
+**/htmlcov/

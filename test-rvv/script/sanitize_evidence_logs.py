@@ -25,7 +25,8 @@ PATH_END = r"(?=$|[\/\s'\"，。；:<>])"
 RULES: list[tuple[str, re.Pattern[str], str]] = [
     (
         "LD_LIBRARY_PATH",
-        re.compile(r"LD_LIBRARY_PATH=(?:\\\n|[^\s])+"),
+        # 只匹配 JSON 字符串中的值，不能吞掉引号或换行，否则替换后会破坏 JSON。
+        re.compile(r"LD_LIBRARY_PATH=[^\s\"']+"),
         "LD_LIBRARY_PATH=<runtime-libs>",
     ),
     (

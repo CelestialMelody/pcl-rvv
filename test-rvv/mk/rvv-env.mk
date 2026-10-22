@@ -20,7 +20,10 @@ TEST_RVV_SHARED_SCRIPT_DIR ?= $(TEST_RVV_ROOT)/script
 
 # Optional local overrides. This file is intentionally not committed; copy
 # test-rvv/config.mk.example to test-rvv/config.mk for machine-specific paths.
+ifndef TEST_RVV_LOCAL_CONFIG_LOADED
 -include $(TEST_RVV_ROOT)/config.mk
+TEST_RVV_LOCAL_CONFIG_LOADED := 1
+endif
 
 # Build architecture currently supported by test-rvv. Kept configurable to make
 # unsupported values fail with an explicit error rather than silently producing
@@ -37,6 +40,7 @@ ARCH ?= riscv
 # topic Makefiles that already refer to them.
 PCL_SRC_DIR      ?= $(abspath $(TEST_RVV_ROOT)/..)
 PCL_SOURCE_ROOT  ?= $(PCL_SRC_DIR)
+# 这只是兄弟目录布局的便利默认值；任意其它位置都可由本机 config.mk 覆盖。
 RV_INSTALL_DIR   ?= $(abspath $(PCL_SRC_DIR)/../riscv)
 PCL_INSTALL_ROOT ?= $(RV_INSTALL_DIR)/pcl-rvv
 RISCV_DEPS       ?= $(RV_INSTALL_DIR)
