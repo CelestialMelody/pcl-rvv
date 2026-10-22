@@ -72,6 +72,34 @@ evidence:
     # {paths.test_root}：test-rvv 主题本地文档/证据根目录。
     - "{paths.test_root}"
 
+# 交付节奏：先完成可运行、可验证的初版，再集中评估额外加固。
+delivery:
+  # `initial_e2e_first` 表示当前迭代优先完成端到端闭环；严格加固要求不删除，进入 deferred 台账。
+  mode: initial_e2e_first
+  review:
+    # 每个任务仍保留一次独立审查，避免 correctness、数据和证据合同在下游放大。
+    independent_review_per_task: true
+    # 审查必须限制在计划验收条件和下述受信边界内，不无限扩展攻击模型。
+    bounded_to_declared_acceptance_and_trust_boundary: true
+    # 只有 blocking finding 要求当前任务立即返修和复审。
+    fix_loop_policy: blocking_findings_only
+  blocking_categories:
+    - application_crash_or_required_workflow_unusable
+    - correctness_or_quality_gate_false_pass
+    - input_or_result_data_corruption
+    - baseline_candidate_identity_mismatch
+    - qemu_evidence_misrepresented_as_performance
+    - board_collection_or_performance_evidence_invalid
+    - required_deliverable_or_recovery_condition_missing
+  defer_by_default:
+    - documentation_freshness_without_behavioral_ambiguity
+    - maintainability_without_behavioral_impact
+    - optional_defense_in_depth
+    - adversarial_local_mutation_outside_declared_trust_boundary
+    - non_required_evidence_hardening
+  # deferred 项在初版 Task 9 完成后统一评估，不在每个任务内触发无限修复轮次。
+  deferred_review_checkpoint: after_task_9_initial_application
+
 # agent asset 策略：控制 worker 发现流程问题时如何反馈/更新 .agents 资产。
 agent_assets:
   # feedback_mode：默认只报告 agent asset 建议，不自动修改。
@@ -97,14 +125,8 @@ agent_assets:
 
 # 测试支撑结构策略：控制 test/bench/helper 如何拆分到稳定聚合入口和内部实现。
 test_support:
-  # helper_split_primary_axis：测试支撑拆分的首要轴；responsibility 表示先按职责拆分。
+  # helper_split_primary_axis：测试支撑结构审查的首要轴；responsibility 表示按主要职责和接口边界判断是否需要拆分。
   helper_split_primary_axis: responsibility
-  # helper_split_soft_line_limit：超过该行数时应评估拆分。
-  helper_split_soft_line_limit: 800
-  # helper_split_hard_line_limit：超过该行数时必须优先拆分或写 deferred reason。
-  helper_split_hard_line_limit: 1000
-  # helper_split_responsibility_threshold：单个 helper 混合多少类职责时必须拆出职责边界。
-  helper_split_responsibility_threshold: 3
   # aggregator_directory：测试支撑聚合头默认目录，位于 topic 测试目录内。
   aggregator_directory: include
   # aggregator_prefix：聚合头文件名前缀；空字符串表示无前缀。
@@ -395,3 +417,8 @@ board:
   label_env_var: PCL_RVV_BOARD_LABEL
   # store_private_values_in_local_override：私有板卡值是否只允许放 local override。
   store_private_values_in_local_override: true
+  # 默认先使用当前命令环境做 BatchMode 只读探测；失败且疑似 agent socket 不可见时才尝试恢复。
+  ssh_auth_sock_recovery: try_user_systemd_environment_after_access_failure
+  ssh_auth_sock_source_command: systemctl --user show-environment
+  ssh_auth_sock_injection_scope: current_command_only
+  password_prompt_allowed: false

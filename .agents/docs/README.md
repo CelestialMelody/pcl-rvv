@@ -52,7 +52,7 @@ AGENTS.md
 
 `references/` 承载详细规则。它们适合保存质量门禁、reviewer protocol、handoff packet、文档结构、测试证据合同、实现模式和环境配置清单。reference 可以长一些，但每个 reference 应有明确主题，不应把多个 skill 的职责混在一起。
 
-`config/defaults.yaml` 保存可变默认值，而不是自然语言规则。目录模板、文件后缀、env var 名、work log 根目录、板卡变量名、evidence policy 和 test support 拆分阈值都应放在配置中。规则正文只引用配置键，不应写死个人路径、私有地址或单台设备。
+`config/defaults.yaml` 保存可变默认值，而不是自然语言规则。目录模板、文件后缀、env var 名、work log 根目录、板卡变量名、evidence policy 和 test support 的结构偏好都应放在配置中；模块是否拆分由规则正文依据主要职责、接口、输入输出和副作用审查，不由数量阈值决定。规则正文只引用配置键，不应写死个人路径、私有地址或单台设备。
 
 `knowledge map` 是读取索引。它告诉 worker 如何找到当前 topic 的源码、文档、测试资产、历史报告和可执行证据。它不应该复制 topic 文档、测试日志或大段规则正文。
 
