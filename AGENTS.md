@@ -55,6 +55,10 @@ worker 或 reviewer 输出路径不是必填项；只有用户要求保存到固
   或未进入生产接入闭环的 `partial-production-candidate` 不默认创建 `doc-rvv`；其诊断证据链写入 topic-local
   evaluation、phase result、roadmap / matrix 和 Handoff。
 - RVV 结论必须有证据链，区分 correctness（正确性）、QEMU 证据、反汇编证据、板卡性能、fallback（回退路径）边界和生产接入判断。
+- RVV 生产路径的 feature gate（特性门禁）与上游 SIMD 惯例一致：用构建定义的 `__RVV10__`（与
+  `__AVX__` / `__SSE__` 同一角色），**不要**用编译器 ISA 宏 `__riscv_vector` 当门禁。公开入口只做
+  dispatch（分发），每个实现用后缀区分，标量实现叫 `...Standard`；循环体内不出现 `#if`。详细约定与
+  检查清单见该 skill 的 `references/production-shape.md`。
 - diagnostic evidence（诊断证据）和 production evidence（生产证据）必须分层。diagnostic 或
   production-shaped diagnostic（生产形态诊断）的 repeated board 结果为 `weak`、`negative`、`neutral`
   或 `unstable` 时，只能说明该 diagnostic boundary（诊断边界）当前不支持对应候选，不能直接推出
