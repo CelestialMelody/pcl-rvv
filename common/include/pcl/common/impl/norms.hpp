@@ -521,7 +521,7 @@ Div_Norm_RVV (const float* a, const float* b, int dim)
     const vfloat32m2_t vdiff = __riscv_vfsub_vv_f32m2 (va, vb, vl);
     const vfloat32m2_t vterm = __riscv_vfmul_vv_f32m2 (vdiff, vlog, vl);
     const vbool16_t mpos = __riscv_vmfgt_vf_f32m2_b16 (vratio, 0.0f, vl);
-    v_acc = __riscv_vfadd_vv_f32m2_mu (mpos, v_acc, v_acc, vterm, vl);
+    v_acc = __riscv_vfadd_vv_f32m2_tumu (mpos, v_acc, v_acc, vterm, vl);
     i += vl;
   }
   const vfloat32m1_t v_zero = __riscv_vfmv_s_f_f32m1 (0.f, 1);
@@ -691,7 +691,7 @@ KL_Norm_RVV (const float* a, const float* b, int dim)
     const vbool16_t bnz = __riscv_vmfne_vf_f32m2_b16 (vb, 0.0f, vl);
     const vbool16_t rpos = __riscv_vmfgt_vf_f32m2_b16 (vratio, 0.0f, vl);
     const vbool16_t m = __riscv_vmand_mm_b16 (bnz, rpos, vl);
-    v_acc = __riscv_vfadd_vv_f32m2_mu (m, v_acc, v_acc, vterm, vl);
+    v_acc = __riscv_vfadd_vv_f32m2_tumu (m, v_acc, v_acc, vterm, vl);
     i += vl;
   }
   const vfloat32m1_t v_zero = __riscv_vfmv_s_f_f32m1 (0.f, 1);
